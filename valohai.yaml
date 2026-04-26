@@ -1,0 +1,49 @@
+- step:
+    name: preprocess
+    image: python:3.10
+    command:
+      - pip install -r requirements.txt
+      - python src/preprocess.py
+    outputs:
+      - name: processed.csv
+
+- step:
+    name: train
+    image: python:3.10
+    command:
+      - pip install -r requirements.txt
+      - python src/train.py
+    inputs:
+      - name: processed-data
+        filename: processed.csv
+    outputs:
+      - name: model.joblib
+
+- step:
+    name: evaluate
+    image: python:3.10
+    command:
+      - pip install -r requirements.txt
+      - python src/evaluate.py
+    inputs:
+      - name: processed-data
+        filename: processed.csv
+      - name: trained-model
+        filename: model.joblib
+
+- pipeline:
+    name: training-pipeline
+    nodes:
+      - name: preprocess
+        type: execution
+        step: preprocess
+      - name: train
+        type: execution
+        step: train
+      - name: evaluate
+        type: execution
+        step: evaluate
+    edges:
+      - [preprocess.output.processed.csv, train.input.processed-data]
+      - [preprocess.output.processed.csv, evaluate.input.processed-data]
+      - [train.output.model.joblib, evaluate.input.trained-model]

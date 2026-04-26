@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Generated artifacts
+processed.csv
+model.joblib
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.swp
